@@ -274,6 +274,8 @@
     <string name="import_failed_io">Import failed: the backup file could not be read.</string>
     <string name="video_play">Play video</string>
     <string name="video_pause">Pause video</string>
+    <string name="video_playback_speed">Video playback speed</string>
+    <string name="video_reset_playback_speed">Reset to 1×</string>
     <string name="video_previous_marker">Previous marker</string>
     <string name="video_next_marker">Next marker</string>
     <string name="video_add_marker">Add marker</string>

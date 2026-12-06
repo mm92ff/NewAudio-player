@@ -1,6 +1,7 @@
 package com.example.newaudio.data.media.playback
 
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import com.example.newaudio.domain.model.PlaybackSessionSnapshot
 import com.example.newaudio.domain.repository.IMediaRepository
@@ -15,6 +16,7 @@ internal data class PlaybackTransitionSnapshot(
     val playWhenReady: Boolean,
     val shuffleEnabled: Boolean,
     val repeatMode: Int,
+    val playbackParameters: PlaybackParameters?,
     val queue: PlaybackQueueState.Snapshot,
     val playbackState: IMediaRepository.PlaybackState,
     val musicSession: PlaybackSessionSnapshot.MusicSession?,
@@ -45,6 +47,11 @@ class PlaybackTransitionCoordinator @Inject constructor(
             playWhenReady = player.playWhenReady,
             shuffleEnabled = player.shuffleModeEnabled,
             repeatMode = player.repeatMode,
+            playbackParameters = if (player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)) {
+                player.playbackParameters
+            } else {
+                null
+            },
             queue = queueState.snapshot(),
             playbackState = stateStore.value,
             musicSession = sessionCoordinator.peekMusicSession(),
@@ -60,6 +67,13 @@ class PlaybackTransitionCoordinator @Inject constructor(
         val rollbackError = runCatching {
             player.shuffleModeEnabled = snapshot.shuffleEnabled
             player.repeatMode = snapshot.repeatMode
+            snapshot.playbackParameters?.let { parameters ->
+                if (player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) &&
+                    player.playbackParameters != parameters
+                ) {
+                    player.playbackParameters = parameters
+                }
+            }
             if (snapshot.mediaItems.isEmpty()) {
                 player.clearMediaItems()
             } else {

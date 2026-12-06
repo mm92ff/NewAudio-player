@@ -39,6 +39,9 @@ object Constants {
     }
 
     object Playback {
+        val VIDEO_SPEED_TENTHS = 5..15
+        const val NORMAL_SPEED_TENTHS = 10
+
         const val ACTION_SET_EQ_ENABLED = "ACTION_SET_EQ_ENABLED"
         const val ACTION_SET_EQ_BAND = "ACTION_SET_EQ_BAND"
         const val ACTION_GET_EQ_CONFIG = "ACTION_GET_EQ_CONFIG"

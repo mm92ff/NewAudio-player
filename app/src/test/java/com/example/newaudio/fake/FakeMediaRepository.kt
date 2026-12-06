@@ -89,6 +89,12 @@ class FakeMediaRepository : IMediaRepository {
 
     override suspend fun togglePlayback() { togglePlaybackCalled++ }
 
+    override suspend fun setVideoPlaybackSpeed(speedTenths: Int) {
+        if (_playbackState.value.currentVideo != null) {
+            _playbackState.value = _playbackState.value.copy(playbackSpeed = speedTenths / 10f)
+        }
+    }
+
     override suspend fun toggleShuffle() { toggleShuffleCalled++ }
 
     override suspend fun setShuffleEnabled(enabled: Boolean) {}

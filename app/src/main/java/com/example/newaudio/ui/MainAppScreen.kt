@@ -61,6 +61,7 @@ private data class MiniBarStaticState(
     val title: String = "",
     val artist: String = "",
     val isVideo: Boolean = false,
+    val videoPlaybackSpeed: Float? = null,
     val isPlaying: Boolean = false,
     val totalDuration: Long = 0L,
     val progressBarHeight: Float = 0f,
@@ -71,6 +72,7 @@ private data class VideoFullscreenStaticState(
     val player: MediaPlayer? = null,
     val hasVideo: Boolean = false,
     val currentVideoTitle: String? = null,
+    val videoPlaybackSpeed: Float = 1f,
     val markersEnabled: Boolean = false,
     val markers: ImmutableList<VideoMarker> = persistentListOf()
 )
@@ -105,6 +107,7 @@ fun MainAppScreen(
                     player = state.player,
                     hasVideo = state.currentVideo != null,
                     currentVideoTitle = state.currentVideo?.title,
+                    videoPlaybackSpeed = state.videoPlaybackSpeed ?: 1f,
                     markersEnabled = state.videoMarkersEnabled,
                     markers = state.videoMarkers
                 )
@@ -301,6 +304,8 @@ fun MainAppScreen(
                 VideoFullscreenOverlay(
                     player = fullscreenPlayer,
                     currentVideoTitle = videoFullscreenState.currentVideoTitle,
+                    videoPlaybackSpeed = videoFullscreenState.videoPlaybackSpeed,
+                    onVideoPlaybackSpeedChange = playerViewModel::onVideoPlaybackSpeedChange,
                     onToggleFullscreen = ::switchVideoTargetToInline,
                     onExitFullscreen = ::switchVideoTargetToInline,
                     onSwipeNext = playerViewModel::onSkipNext,
@@ -337,6 +342,7 @@ private fun MiniPlayerBottomBar(
                     title = song?.title ?: video?.title.orEmpty(),
                     artist = song?.artist.orEmpty(),
                     isVideo = video != null,
+                    videoPlaybackSpeed = s.videoPlaybackSpeed,
                     isPlaying = s.isPlaying,
                     totalDuration = s.totalDuration,
                     progressBarHeight = s.miniPlayerProgressBarHeight,
@@ -381,6 +387,8 @@ private fun MiniPlayerBottomBar(
         onPlayPauseClicked = onPlayPause,
         onSkipNextClicked = onSkipNext,
         onSeek = onSeek,
-        onTitleClicked = onTitleClick
+        onTitleClicked = onTitleClick,
+        videoPlaybackSpeed = staticState.videoPlaybackSpeed,
+        onVideoPlaybackSpeedChange = playerViewModel::onVideoPlaybackSpeedChange
     )
 }

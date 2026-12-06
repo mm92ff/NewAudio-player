@@ -64,6 +64,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.example.newaudio.BuildConfig
 import com.example.newaudio.domain.model.VideoMarker
 import com.example.newaudio.R
+import com.example.newaudio.feature.player.composables.VideoPlaybackSpeedButton
 import com.example.newaudio.ui.BenchmarkPlaybackPositionProbe
 import com.example.newaudio.ui.NewAudioTestTags
 import androidx.media3.common.Player
@@ -82,6 +83,8 @@ import kotlin.math.hypot
 fun VideoFullscreenOverlay(
     player: Player,
     currentVideoTitle: String?,
+    videoPlaybackSpeed: Float,
+    onVideoPlaybackSpeedChange: (Int) -> Unit,
     onToggleFullscreen: () -> Unit,
     onExitFullscreen: () -> Unit,
     onSwipeNext: () -> Unit,
@@ -103,6 +106,7 @@ fun VideoFullscreenOverlay(
         mutableStateOf(player.videoSize)
     }
     var timelineVisible by remember { mutableStateOf(false) }
+    var speedPickerVisible by remember { mutableStateOf(false) }
     var timelinePinnedForBenchmark by remember { mutableStateOf(false) }
     var timelineInteractionNonce by remember { mutableIntStateOf(0) }
     var timelinePositionMs by remember(player) {
@@ -135,8 +139,8 @@ fun VideoFullscreenOverlay(
         }
     }
 
-    LaunchedEffect(timelineVisible, timelineInteractionNonce, timelinePinnedForBenchmark) {
-        if (timelineVisible && !timelinePinnedForBenchmark) {
+    LaunchedEffect(timelineVisible, timelineInteractionNonce, timelinePinnedForBenchmark, speedPickerVisible) {
+        if (timelineVisible && !timelinePinnedForBenchmark && !speedPickerVisible) {
             delay(3_000)
             timelineVisible = false
             isSeekingTimeline = false
@@ -315,6 +319,9 @@ fun VideoFullscreenOverlay(
                 positionMs = timelinePositionMs,
                 durationMs = timelineDurationMs,
                 isPlaying = isPlayerPlaying,
+                videoPlaybackSpeed = videoPlaybackSpeed,
+                onVideoPlaybackSpeedChange = onVideoPlaybackSpeedChange,
+                onSpeedPickerVisibilityChange = { speedPickerVisible = it },
                 onSeekPreview = { position ->
                     isSeekingTimeline = true
                     timelinePositionMs = position
@@ -381,6 +388,9 @@ private fun VideoTimelineOverlay(
     positionMs: Long,
     durationMs: Long,
     isPlaying: Boolean,
+    videoPlaybackSpeed: Float,
+    onVideoPlaybackSpeedChange: (Int) -> Unit,
+    onSpeedPickerVisibilityChange: (Boolean) -> Unit,
     onSeekPreview: (Long) -> Unit,
     onSeekFinished: () -> Unit,
     onPlayPause: () -> Unit,
@@ -396,6 +406,7 @@ private fun VideoTimelineOverlay(
     Surface(
         modifier = modifier.testTag(NewAudioTestTags.VIDEO_CONTROLS_VISIBLE),
         color = Color.Black.copy(alpha = 0.72f),
+        contentColor = Color.White,
         shape = MaterialTheme.shapes.medium
     ) {
         Column(
@@ -439,6 +450,11 @@ private fun VideoTimelineOverlay(
                         )
                     }
                 }
+                VideoPlaybackSpeedButton(
+                    speed = videoPlaybackSpeed,
+                    onSpeedChange = onVideoPlaybackSpeedChange,
+                    onPickerVisibilityChange = onSpeedPickerVisibilityChange
+                )
                 if (!markersEnabled) {
                     IconButton(
                         onClick = onPlayPause,

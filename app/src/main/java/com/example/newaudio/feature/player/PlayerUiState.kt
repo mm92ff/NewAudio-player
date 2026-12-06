@@ -31,5 +31,6 @@ data class PlayerUiState(
     val videoMarkersEnabled: Boolean = false,
     val videoMarkers: ImmutableList<VideoMarker> = persistentListOf(),
     val songMetadata: ImmutableMap<String, String?>? = null,
-    val player: Player? = null
+    val player: Player? = null,
+    val videoPlaybackSpeed: Float? = null
 )

@@ -18,6 +18,7 @@ import com.example.newaudio.domain.model.UserPreferences
 import com.example.newaudio.domain.model.Video
 import com.example.newaudio.domain.repository.IMediaRepository
 import com.example.newaudio.domain.repository.ISettingsRepository
+import com.example.newaudio.util.Constants.Playback.VIDEO_SPEED_TENTHS
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -64,6 +65,7 @@ class MediaRepositoryImpl @Inject constructor(
             val start = sessionCoordinator.previewMusicStart(songs, startIndex, folderPath)
             try {
                 applyPlaybackPreferences(controller, preferences)
+                resetMusicPlaybackSpeed(controller)
                 controller.setMediaItems(
                     songs.map(itemMapper::toMediaItem),
                     start.index,
@@ -189,6 +191,7 @@ class MediaRepositoryImpl @Inject constructor(
             val safePosition = startPosition.coerceAtLeast(0L)
             val transition = transitionCoordinator.capture(controller)
             try {
+                resetMusicPlaybackSpeed(controller)
                 controller.setMediaItems(songs.map(itemMapper::toMediaItem), safeIndex, safePosition)
                 controller.prepare()
             } catch (error: Throwable) {
@@ -226,6 +229,17 @@ class MediaRepositoryImpl @Inject constructor(
     override suspend fun togglePlayback() {
         controllerGateway.withControllerOrNull { controller ->
             if (controller.isPlaying) controller.pause() else controller.play()
+        }
+    }
+
+    override suspend fun setVideoPlaybackSpeed(speedTenths: Int) {
+        require(speedTenths in VIDEO_SPEED_TENTHS)
+        controllerGateway.withControllerOrNull { controller ->
+            if (controller.currentMediaItem?.let(itemMapper::isVideo) == true &&
+                controller.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH)
+            ) {
+                controller.setPlaybackSpeed(speedTenths / 10f)
+            }
         }
     }
 
@@ -311,10 +325,19 @@ class MediaRepositoryImpl @Inject constructor(
     ) {
         val index = session.currentIndex.coerceIn(0, session.songs.lastIndex)
         val position = session.positionMs.coerceAtLeast(0L)
+        resetMusicPlaybackSpeed(controller)
         controller.setMediaItems(session.songs.map(itemMapper::toMediaItem), index, position)
         controller.setPlayWhenReady(session.wasPlaying)
         controller.prepare()
         if (session.wasPlaying) controller.play() else controller.pause()
+    }
+
+    private fun resetMusicPlaybackSpeed(player: Player) {
+        if (player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) &&
+            player.playbackParameters.speed != 1f
+        ) {
+            player.setPlaybackSpeed(1f)
+        }
     }
 
     private fun publishMusicSession(session: PlaybackSessionSnapshot.MusicSession) {

@@ -46,7 +46,8 @@ class Media3PlaybackStateSynchronizer @Inject constructor(
                         isShuffleEnabled = player.shuffleModeEnabled,
                         repeatMode = player.repeatMode,
                         playerError = null,
-                        player = player
+                        player = player,
+                        playbackSpeed = player.playbackParameters.speed
                     )
                 }
                 true

@@ -34,7 +34,8 @@ interface IMediaRepository {
         val repeatMode: Int = 0,
         val isRestoring: Boolean = true,
         val playerError: PlayerError? = null,
-        val player: Player? = null
+        val player: Player? = null,
+        val playbackSpeed: Float = 1f
     )
 
     fun getPlaybackState(): Flow<PlaybackState>
@@ -60,6 +61,8 @@ interface IMediaRepository {
     suspend fun getVideosInFolder(parentPath: String): List<Video>
 
     suspend fun togglePlayback()
+
+    suspend fun setVideoPlaybackSpeed(speedTenths: Int)
 
     suspend fun toggleShuffle()
 

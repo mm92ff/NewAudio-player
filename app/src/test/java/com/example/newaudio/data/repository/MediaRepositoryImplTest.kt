@@ -1,6 +1,7 @@
 package com.example.newaudio.data.repository
 
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import com.example.newaudio.data.audio.PlayerListenerDelegate
@@ -26,6 +27,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -56,7 +58,10 @@ class MediaRepositoryImplTest {
     @Test
     fun `playPlaylist applies preferences updates queue and starts requested song`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
-        val controller = controller(itemCount = 0, currentIndex = 0)
+        val controller = controller(itemCount = 0, currentIndex = 0).also {
+            every { it.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) } returns true
+            every { it.playbackParameters } returns PlaybackParameters(1.3f)
+        }
         val fixture = buildFixture(dispatcher, controller)
         val songs = listOf(song("a"), song("b"))
 
@@ -66,7 +71,8 @@ class MediaRepositoryImplTest {
         assertEquals("/music", fixture.queueState.snapshot().folderPath)
         verify { controller.shuffleModeEnabled = false }
         verify { controller.repeatMode = Player.REPEAT_MODE_ALL }
-        verify {
+        verifyOrder {
+            controller.setPlaybackSpeed(1f)
             controller.setMediaItems(
                 match<List<MediaItem>> { items -> items.map { it.mediaId } == songs.map { it.path } },
                 1,
@@ -102,6 +108,8 @@ class MediaRepositoryImplTest {
         val controller = controller(itemCount = 1, currentIndex = 0).also {
             every { it.currentPosition } returns 20L
             every { it.isPlaying } returns false
+            every { it.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) } returns true
+            every { it.playbackParameters } returns PlaybackParameters(0.7f)
         }
         val fixture = buildFixture(dispatcher, controller)
         val songs = listOf(song("a"), song("b"))
@@ -122,10 +130,37 @@ class MediaRepositoryImplTest {
         assertEquals(songs, fixture.queueState.snapshot().songs)
         assertEquals(songs[1], fixture.stateStore.value.currentSong)
         assertFalse(fixture.stateStore.value.isPlaying)
-        verify {
+        verifyOrder {
+            controller.setPlaybackSpeed(1f)
             controller.setMediaItems(any<List<MediaItem>>(), 1, 123L)
         }
         verify { controller.pause() }
+    }
+
+    @Test
+    fun `speed changes apply only to the active video item`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val video = video("/video/a.mp4")
+        val mapper = Media3ItemMapper()
+        val controller = controller(itemCount = 1, currentIndex = 0).also {
+            every { it.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) } returns true
+            every { it.currentMediaItem } returns mapper.toMediaItem(video)
+        }
+        val fixture = buildFixture(dispatcher, controller)
+        fixture.stateStore.update { it.copy(currentVideo = video) }
+
+        fixture.repository.setVideoPlaybackSpeed(5)
+        fixture.repository.setVideoPlaybackSpeed(11)
+        fixture.repository.setVideoPlaybackSpeed(15)
+        every { controller.currentMediaItem } returns mapper.toMediaItem(song("a"))
+        fixture.repository.setVideoPlaybackSpeed(9)
+
+        verifyOrder {
+            controller.setPlaybackSpeed(0.5f)
+            controller.setPlaybackSpeed(1.1f)
+            controller.setPlaybackSpeed(1.5f)
+        }
+        verify(exactly = 3) { controller.setPlaybackSpeed(any()) }
     }
 
     @Test

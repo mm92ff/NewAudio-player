@@ -2,6 +2,7 @@ package com.example.newaudio.data.audio
 
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import com.example.newaudio.data.media.mapping.Media3ItemMapper
 import com.example.newaudio.data.media.mapping.PlaybackErrorMapper
@@ -74,6 +75,10 @@ class PlayerListenerDelegate(
         ) {
             collaborators.positionTracker.synchronize()
         }
+    }
+
+    override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+        stateStore.update { it.copy(playbackSpeed = playbackParameters.speed) }
     }
 
     override fun onPlayerError(error: PlaybackException) {

@@ -103,7 +103,8 @@ class PlayerViewModel @Inject constructor(
             videoMarkersEnabled = userSettings.videoMarkersEnabled,
             videoMarkers = markers.toImmutableList(),
             songMetadata = songMetadata,
-            player = playbackState.player
+            player = playbackState.player,
+            videoPlaybackSpeed = playbackState.playbackSpeed.takeIf { playbackState.currentVideo != null }
         )
     }.stateIn(
         scope = viewModelScope,
@@ -176,6 +177,10 @@ class PlayerViewModel @Inject constructor(
     fun onPlayPauseToggle() = safeLaunch {
         errorRepository.log(LogLevel.INFO, TAG, "Play/Pause toggled")
         togglePlaybackUseCase()
+    }
+
+    fun onVideoPlaybackSpeedChange(speedTenths: Int) = safeLaunch {
+        mediaRepository.setVideoPlaybackSpeed(speedTenths)
     }
 
     fun onAddVideoMarker(positionMs: Long) = safeLaunch {

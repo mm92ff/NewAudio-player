@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.newaudio.feature.player.composables.VideoPlaybackSpeedButton
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.newaudio.BuildConfig
 import com.example.newaudio.R
@@ -119,6 +120,8 @@ private fun PlayerControls(
     isPlaying: Boolean,
     enabled: Boolean, // CHANGE: New parameter
     useMarquee: Boolean,
+    videoPlaybackSpeed: Float?,
+    onVideoPlaybackSpeedChange: (Int) -> Unit,
     onTitleClicked: () -> Unit,
     onPlayPauseClicked: () -> Unit,
     onSkipNextClicked: () -> Unit
@@ -158,6 +161,12 @@ private fun PlayerControls(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (videoPlaybackSpeed != null) {
+                VideoPlaybackSpeedButton(
+                    speed = videoPlaybackSpeed,
+                    onSpeedChange = onVideoPlaybackSpeedChange
+                )
+            }
             IconButton(
                 onClick = onPlayPauseClicked,
                 enabled = enabled // Disable button when no song is loaded
@@ -193,6 +202,8 @@ fun MiniPlayer(
     onSkipNextClicked: () -> Unit,
     onSeek: (Float) -> Unit, // position in ms
     onTitleClicked: () -> Unit = {},
+    videoPlaybackSpeed: Float? = null,
+    onVideoPlaybackSpeedChange: (Int) -> Unit = {},
     isControlsEnabled: Boolean = true, // CHANGE: New parameter, default true
     modifier: Modifier = Modifier
 ) {
@@ -226,6 +237,8 @@ fun MiniPlayer(
                 isPlaying = isPlaying,
                 enabled = isControlsEnabled, // Pass value through
                 useMarquee = useMarquee,
+                videoPlaybackSpeed = videoPlaybackSpeed,
+                onVideoPlaybackSpeedChange = onVideoPlaybackSpeedChange,
                 onTitleClicked = onTitleClicked,
                 onPlayPauseClicked = onPlayPauseClicked,
                 onSkipNextClicked = onSkipNextClicked

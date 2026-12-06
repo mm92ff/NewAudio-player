@@ -149,6 +149,7 @@ dependencies {
     // --- COROUTINES ---
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.8.0")
+    implementation("com.google.guava:guava:33.7.2-android")
 
     // --- TESTING ---
     testImplementation(libs.junit)

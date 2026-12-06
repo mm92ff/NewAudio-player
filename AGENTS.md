@@ -23,6 +23,11 @@
 - Report checks that were skipped, unavailable, or compiled without runtime execution.
 - Run `git diff --check` for implementation diffs.
 
+## Release versioning
+
+- For each release, increase `versionCode` and set `versionName` in `app/build.gradle.kts`.
+- Verify both values in the signed APK.
+
 ## Git safety
 
 - Inspect Git status before and after work.

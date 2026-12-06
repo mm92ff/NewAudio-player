@@ -1,5 +1,6 @@
 package com.example.newaudio.data.media.mapping
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -41,7 +42,7 @@ class Media3ItemMapper @Inject constructor() {
             .build()
 
         return MediaItem.Builder()
-            .setUri(playableUri(song.contentUri, song.path).toUri())
+            .setUri(playableUri(song.contentUri, song.path))
             .setMediaId(song.path)
             .setMediaMetadata(metadata)
             .build()
@@ -54,7 +55,7 @@ class Media3ItemMapper @Inject constructor() {
             .build()
 
         return MediaItem.Builder()
-            .setUri(playableUri(video.contentUri, video.path).toUri())
+            .setUri(playableUri(video.contentUri, video.path))
             .setMediaId(video.path)
             .setMediaMetadata(metadata)
             .build()
@@ -113,19 +114,19 @@ class Media3ItemMapper @Inject constructor() {
         return File(path).nameWithoutExtension.ifBlank { unknownTitle }
     }
 
-    private fun playableUri(contentUri: String, mediaPath: String): String {
-        val candidate = contentUri.trim()
-        val mediaFile = File(mediaPath)
-        if (candidate.isBlank()) return mediaPath
-        if (!candidate.startsWith("/")) return candidate
+    private fun playableUri(contentUri: String, mediaPath: String): Uri {
+        val candidate = contentUri.trim().ifEmpty { mediaPath }
+        if (!candidate.startsWith("/")) return candidate.toUri()
 
+        val mediaFile = File(mediaPath)
         val contentFile = File(candidate)
-        return if (mediaFile.exists() &&
+        val playableFile = if (mediaFile.exists() &&
             (!contentFile.exists() || contentFile.absolutePath != mediaFile.absolutePath)
         ) {
-            mediaPath
+            mediaFile
         } else {
-            candidate
+            contentFile
         }
+        return playableFile.toUri()
     }
 }

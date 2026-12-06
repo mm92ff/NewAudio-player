@@ -42,13 +42,25 @@ class Media3ItemMapperTest {
     }
 
     @Test
+    fun `local video filename keeps hash as part of its path`() {
+        val path = "/storage/emulated/0/Movies/BJJ/Instagram/Give it a try #bjj.mp4"
+        val item = mapper.toMediaItem(Video(path, path, "Give it a try #bjj", 20L, null))
+        val uri = item.localConfiguration!!.uri
+
+        assertEquals("file", uri.scheme)
+        assertEquals(path, uri.path)
+        assertNull(uri.fragment)
+        assertEquals(path, item.mediaId)
+    }
+
+    @Test
     fun `blank title falls back to file name`() {
         val item = mapper.toMediaItem(
             Song("/music/fallback.mp3", "", "", "Artist", 1L, null)
         )
 
         assertEquals("fallback", item.mediaMetadata.title.toString())
-        assertEquals("/music/fallback.mp3", item.localConfiguration?.uri?.toString())
+        assertEquals("file:///music/fallback.mp3", item.localConfiguration?.uri?.toString())
     }
 
     @Test
